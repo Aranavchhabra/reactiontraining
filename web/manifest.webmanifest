@@ -1,0 +1,9 @@
+{
+  "name": "Reaction Training",
+  "short_name": "Reaction",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#272b30",
+  "theme_color": "#272b30",
+  "icons": [{ "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}

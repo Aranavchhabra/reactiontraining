@@ -30,21 +30,17 @@ Full description:
 >
 > Train alone: light test, start lights, sound, targets, go or stop, color words, number table, quick math, odd one out, middle arrow, stop on the line and tap rush. A new five-drill session every day, with your streak, personal bests and a chart for each drill.
 >
-> Play together: split one screen and go first to five, or pass the phone between two to six players.
+> Play together: open a room and race up to seven friends in any city, each on their own phone. Or share one phone: split the screen and go first to five, or pass it between two to six players.
 >
-> A calm, dark design keeps your eyes on the drill. No ads and no account, and it works offline.
+> A calm, dark design keeps your eyes on the drill. No ads and no account. Everything except online races works offline.
 
 ## 5. Answer the App content forms
 
-With live races off, as the app ships now:
-
 - **Ads:** no.
 - **App access:** everything is available without a login.
-- **Data safety:** no data collected or shared.
-- **Content rating:** fill in the questionnaire. There is no violence, gambling or chat.
+- **Data safety:** yes, the app sends data, because online races share a typed name and race results with the other players. Declare **Name** and **App activity**, both optional, used for app functionality, encrypted in transit and processed only while the race runs. Nothing is stored online.
+- **Content rating:** there is no violence or gambling. Say yes when asked whether users can interact, because players see names typed by other people. There is no chat.
 - **Target audience:** 13 and over is simplest. Including younger children brings in Google's Families rules.
-
-If you turn live races on, players can see names typed by other people. Update Data safety and the content rating before you release that version.
 
 ## 6. Run the closed test
 
@@ -62,15 +58,10 @@ When the 14 days are done, choose **Apply for production** on the dashboard and 
 
 Every upload needs a higher version number, which the cloud build sets for you. To have the build sign the app too, add two repository secrets under **Settings > Secrets and variables > Actions**: `UPLOAD_KEYSTORE_BASE64` (the output of `base64 -w0 upload.jks`, or `base64 -i upload.jks` on a Mac) and `UPLOAD_PASSWORD`. Never commit the key itself.
 
-## Turning on live races
+## Online races and the web version
 
-Races between different phones need a small server, which is in `live-server/`.
-
-1. At https://dashboard.render.com choose **New > Blueprint** and pick this repo. It reads `render.yaml` and uses the free plan.
-2. Put the address in `web/config.js`, starting with `wss://`, such as `wss://reaction-live.onrender.com`.
-3. Build again. The Live race section appears on the Friends tab.
-
-On the free plan the server sleeps when nobody is using it, so the first connection can take about a minute.
+- Races go through a free Supabase project called `reaction-training`, in your Supabase account. The free plan pauses a project after about a week without use. If online races stop connecting, open https://supabase.com/dashboard, pick the project and restore it. Before a public launch, think about a paid plan, which doesn't pause.
+- iPhone and computer players use https://reaction-training-flax.vercel.app/. It is the same `web/` folder, hosted in your Vercel account.
 
 ## Sources
 

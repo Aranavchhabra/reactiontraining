@@ -1,0 +1,29 @@
+name: Online race
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  device:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { role: android, engine: chromium }
+          - { role: iphone, engine: webkit }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: The web version opens without a login
+        run: curl -fsS https://reaction-training-flax.vercel.app/ | grep -q '<title>Reaction training'
+      - run: npm install --no-save playwright && npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Race the other machine
+        env: { ROLE: '${{ matrix.role }}' }
+        run: |
+          # Both machines work out the same room from the run number.
+          export ROOM=$(echo -n "${{ github.run_id }}-${{ github.run_attempt }}" | sha256sum | cut -c1-5 | tr '0-9a-f' 'A-P')
+          node tests/two-devices.mjs

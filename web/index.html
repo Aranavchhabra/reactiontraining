@@ -4,7 +4,12 @@
 <meta name="theme-color" content="#272b30">
 <title>Reaction training</title>
 <meta name="claude:search" content="A reaction time trainer with twelve short drills: light test, start lights, sound, targets, go or stop, color words, number table, quick math and more. People train alone, face off on a split screen, pass one phone around, or race friends live with a room code. Calm dark slate look with a two-tone board of drills. Also known as a reflex test or reflex game.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Reaction">
+<meta name="description" content="Twelve short reaction drills, alone or with friends.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <script src="config.js"></script>
+<script src="online.js"></script>
 <style>
 @font-face{font-family:Atkinson;src:url(fonts/atkinson.woff2) format("woff2");font-weight:200 800;font-display:swap}
 /* ground and panels are slate; the board is the only large area of colour; brass marks "act here" and nothing else */
@@ -62,7 +67,7 @@ body{padding-left:176px}main{padding:34px 32px 40px}h1{font-size:32px}
 /* friends */
 .friends{display:grid;gap:30px}.friends section{display:grid;gap:12px;align-content:start}
 @media(min-width:900px){.friends{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 44px}.friends h1,.friends .live{grid-column:1/3}}
-.live{background:var(--panel);border-radius:10px;padding:20px}
+#pals button{background:var(--raised)}#pals button:hover{background:#474e56}.live{background:var(--panel);border-radius:10px;padding:20px}
 label{display:block;font-weight:600;font-size:15px}
 input,select{display:block;width:100%;min-height:48px;border:1px solid #6b747d;border-radius:8px;padding:8px 12px;background:var(--night);margin-top:5px;font-size:17px}
 .form{display:grid;gap:14px;max-width:430px}#code{text-transform:uppercase}
@@ -117,13 +122,14 @@ input,select{display:block;width:100%;min-height:48px;border:1px solid #6b747d;b
 <main id="v-friends" class="friends" hidden>
 <h1>Play with friends</h1>
 <section class="live" id="live" hidden>
-<div id="joinBox"><h2>Live race</h2><p style="margin:6px 0 16px">Everyone plays the same drill at once, each on their own phone. Each phone times its own player, so a slow connection doesn’t cost you.</p>
-<div class="form"><label for="nick">Your name<input id="nick" maxlength="16" autocomplete="nickname" placeholder="Name your friends will see"></label>
+<div id="joinBox"><h2>Play from anywhere</h2><p class="soft" style="margin:6px 0 16px">You in one city, your friends in another. Everyone gets the same drill at once, and each phone times its own player, so slow internet doesn’t cost you.</p>
+<div class="form"><div id="pals" class="pick" hidden></div>
+<label for="nick">Your name<input id="nick" maxlength="16" autocomplete="nickname" placeholder="Name your friends will see"></label>
 <button class="btn y" id="mk">Create a room</button>
-<label for="code">Or enter a friend’s room code<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD"></label>
+<label for="code">Or enter a friend’s room code<input id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"></label>
 <button class="btn" id="jn">Join room</button></div>
 <p class="note" id="signNote" style="margin-top:12px">Friends need this page shared with them and a Claude sign-in.</p><p id="netMsg" role="status" style="margin-top:12px"></p></div>
-<div id="lobby" hidden><p>Room code</p><div class="num big" id="rc"></div><div class="row" style="margin-top:8px"><button class="btn" id="cp">Copy code</button><button class="btn" id="lv">Leave room</button></div>
+<div id="lobby" hidden><p>Room code</p><div class="num big" id="rc"></div><div class="row" style="margin-top:8px"><button class="btn y" id="inv">Invite a friend</button><button class="btn" id="cp">Copy code</button><button class="btn" id="lv">Leave room</button></div>
 <ul class="ppl" id="people"></ul><div id="hostBox" class="form"><label for="rd">Drill<select id="rd"></select></label><button class="btn y" id="go">Start race</button></div><p id="guestMsg"></p></div>
 </section>
 <section><h2>Face off on one screen</h2><p class="soft">Put the phone between you and take one half each. Tap too soon and your rival scores. First to five wins. On a keyboard, use A and L.</p><div class="pick" id="duels"></div></section>
@@ -187,7 +193,7 @@ const D=[
  for(const l of F.querySelectorAll('.lamps i')){if(early=await c.s.next(650))break;l.className='on'}
  if(early||await c.s.next(600+c.r()*2600)){await flash(c,600,false,'Jump start');continue}
  F.querySelectorAll('.lamps i').forEach(l=>l.className='');const t=await c.s.paint(),p=await c.s.next(2000);p?await flash(c,Math.max(1,p.t-t),true):await flash(c,1500,false,'Too slow')}}},
-{id:'sound',name:'Sound',how:'Eyes off. Tap when you hear the beep.',n:5,i:ic(`<path d="M6 18h8l11-9v30l-11-9H6z"/><path d="M32 17q5 7 0 14M38 11q10 13 0 26" ${ln} ${PS}/>`),play:signal('ok','','Turn your volume up and tap on the beep')},
+{id:'sound',name:'Sound',how:'Eyes off. Tap when you hear the beep.',n:5,i:ic(`<path d="M6 18h8l11-9v30l-11-9H6z"/><path d="M32 17q5 7 0 14M38 11q10 13 0 26" ${ln} ${PS}/>`),play:signal('ok','','Turn your volume up and silent mode off, then tap on the beep')},
 {id:'aim',name:'Targets',how:'Hit fifteen targets as fast as they appear.',n:15,i:ic(`<circle cx="24" cy="24" r="17" ${ln}/><circle cx="24" cy="24" r="7" ${P}/>`),play:async c=>{for(let i=0;i<c.n;i++){const x=c.r(),y=c.r();show(`<button class="dot" data-v="1" aria-label="Target" style="left:calc(8px + ${x}*(100% - 90px));top:calc(8px + ${y}*(100% - 90px))"></button>`);const t=await c.s.paint();let p,m=0;while(!(p=await c.s.next()).el)m++;c.mark(p.t-t+m*150,!m)}}},
 {id:'gono',name:'Go or stop',how:'Tap yellow circles. Leave red squares alone.',n:14,i:ic(`<circle cx="14" cy="24" r="10" ${P}/><rect x="28" y="15" width="18" height="18" rx="3"/>`),play:async c=>{const q=shuffle([...Array(c.n)].map((_,i)=>i>3),c.r);for(const go of q){show('');const e=await c.s.next(450+c.r()*700);if(e){await flash(c,900,false,'Too early');continue}show(`<div class="shape ${go?'':'stop'}"></div>`);const t=await c.s.paint(),p=await c.s.next(900);
  if(go)p?c.mark(p.t-t,true):await flash(c,900,false,'Missed it');else p?await flash(c,900,false,'That was a stop'):c.mark(null,true)}}},
@@ -256,34 +262,29 @@ const party=safe(async()=>{const d=by[$('pd').value],s=open(d.name),seed=seedNow
  const o=rank(d,ps.slice());show(`<div class="num" style="font-size:clamp(34px,8vw,64px)">${E(o[0].n)} wins</div>${rows(d,o)}${menu([['Play again','y'],['Done']])}`,'scr');on(party,close)});
 
 /* ---- live rooms: everything travels as each player's presence ---- */
-const net={r:null,m:null,seen:new Set(),t0:0,fin:true,code:''};
-const RELAY=window.RT_LIVE_URL||'';
-const relay={join:code=>new Promise((res,no)=>{const ws=new WebSocket(RELAY);let me=null,list=[],cb,end,bye=false,up=false;
- const tm=setTimeout(()=>{ws.close();no()},60000),send=o=>ws.readyState===1&&ws.send(JSON.stringify(o));
- ws.onopen=()=>send({t:'join',room:code});
- ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}
-  if(m.t==='full'){clearTimeout(tm);bye=true;ws.close();return no()}
-  if(m.t==='peers'&&Array.isArray(m.peers)){const was=new Map(list.map(p=>[p.peer,JSON.stringify(p.presence)]));me=m.me;list=m.peers.map(p=>({peer:p.peer,kind:'viewer',presence:p.presence||{},sameTab:p.peer===me}));
-   if(!up){up=true;clearTimeout(tm);res({peers:()=>list,onPeers(f,g){cb=f;end=g},async presence(p){const x=list.find(q=>q.sameTab);if(x)x.presence={...x.presence,...p};send({t:'presence',p})},async leave(){bye=true;ws.close()}})}
-   else cb?.({peers:list.filter(p=>was.get(p.peer)!==JSON.stringify(p.presence))})}};
- ws.onclose=ws.onerror=()=>{clearTimeout(tm);if(!up)no();else if(!bye){bye=true;end?.()}}})};
+const net={r:null,m:null,seen:new Set(),met:new Set(),t0:0,fin:true,code:''};
+const LIVE=window.RT_LIVE,WEB=window.RT_WEB_URL||'';
 const hosted=!!window.claude?.use;document.body.classList.toggle('hosted',hosted);
-$('live').hidden=!hosted&&!RELAY;$('signNote').hidden=!hosted;
-const roomP=hosted?claude.use('room').catch(()=>null):Promise.resolve(RELAY?relay:null);
+$('live').hidden=!hosted&&!LIVE;$('inv').hidden=hosted||!WEB;$('signNote').hidden=!hosted;
+const roomP=hosted?claude.use('room').catch(()=>null):Promise.resolve(LIVE?rtOnline(LIVE):null);
 const pres=p=>{net.r?.presence(p).catch(()=>{})};
 const msg=t=>$('netMsg').textContent=t;
-const ppl=()=>(net.r?.peers()||[]).filter(p=>p.kind==='viewer'&&typeof p.presence.name==='string').sort((a,b)=>(+a.presence.j||0)-(+b.presence.j||0)||(a.peer<b.peer?-1:1));
+const ppl=()=>(net.r?.peers()||[]).filter(p=>p.kind==='viewer'&&typeof p.presence.name==='string'&&p.presence.name.trim()).sort((a,b)=>(+a.presence.j||0)-(+b.presence.j||0)||(a.peer<b.peer?-1:1));
 const nm=p=>p.presence.name.slice(0,16)+(p.sameTab?' (you)':'');
-async function enter(code){const name=$('nick').value.trim();if(!name){msg('Add your name first.');return $('nick').focus()}if(!/^[A-Z]{4}$/.test(code)){msg('Room codes are four letters.');return $('code').focus()}
- LS.set('nick',name);$('mk').disabled=$('jn').disabled=true;msg(hosted?'Connecting…':'Connecting… The first race of the day can take up to a minute.');
- try{const room=await Promise.race([roomP,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw 0;net.r=await room.join('rt-'+code.toLowerCase());net.code=code;net.t0=Date.now();net.seen.clear();net.m=null;net.fin=true;
-  await net.r.presence({name,j:Date.now(),m:null,s:null});net.r.onPeers(heard,()=>{leave();msg('The connection to the room ended. Join again to carry on.')});msg('');$('joinBox').hidden=true;$('lobby').hidden=false;$('rc').textContent=code;lobby()}
- catch{net.r=null;msg(hosted?'Live rooms aren’t available here. Open this page signed in to Claude, with the page shared with you. The one-phone games below always work.':'Couldn’t join that room. Check your internet and try again, or play one of the one-phone games below.')}
+async function enter(code){const name=$('nick').value.trim();if(!/^[A-Z]{5}$/.test(code)){msg('Room codes are five letters.');return $('code').focus()}if(!name){msg('Add your name first.');return $('nick').focus()}
+ LS.set('nick',name);$('mk').disabled=$('jn').disabled=true;msg('Connecting…');
+ try{const room=await Promise.race([roomP,new Promise(r=>setTimeout(r,12000,null))]);if(!room)throw 0;net.r=await room.join('rt-'+code.toLowerCase());net.code=code;net.seen.clear();net.met.clear();net.m=null;net.fin=true;
+  const here=ppl().filter(p=>!p.sameTab);meet(here);
+  // The first player in hosts. Phone clocks differ, so join after everyone already here.
+  await net.r.presence({name,j:Math.max(Date.now(),...here.map(p=>(+p.presence.j||0)+1)),m:null,s:null});net.r.onPeers(heard,()=>{leave();msg('You lost the connection to the room. Check your internet and join again.')});msg('');$('joinBox').hidden=true;$('lobby').hidden=false;$('rc').textContent=code;lobby()}
+ catch(e){net.r=null;msg(e?.message==='full'?'That room is full. Up to eight people can play together.':hosted?'Live rooms aren’t available here. Open this page signed in to Claude, with the page shared with you. The one-phone games below always work.':'Couldn’t connect. Check your internet and try again, or play one of the one-phone games below.')}
  $('mk').disabled=$('jn').disabled=false}
-function leave(){const r=net.r;net.r=null;if(net.m){net.m=null;close()}r?.leave().catch(()=>{});$('joinBox').hidden=false;$('lobby').hidden=true}
-function lobby(){const a=ppl(),h=a[0]?.sameTab;$('people').innerHTML=a.map((p,i)=>`<li><i style="background:${COLS[i%8]}">${E(nm(p)[0].toUpperCase())}</i><span>${E(nm(p))}</span><span>${i?'':'Host'}</span></li>`).join('');
- $('hostBox').hidden=!h;$('go').disabled=a.length<2;$('go').textContent=a.length<2?'Waiting for a friend':'Start race';$('guestMsg').textContent=h||!a.length?'':`${a[0].presence.name.slice(0,16)} picks the drill and starts the race.`}
-function heard(ch){if(!net.r)return;for(const p of ch.peers){const m=p.presence.m;if(!m||typeof m.id!=='string'||net.seen.has(m.id))continue;net.seen.add(m.id);if(p.sameTab||Date.now()-net.t0<2500||!Object.hasOwn(by,m.d)||!Number.isFinite(m.seed))continue;if($('stage').hidden||(net.m&&net.fin))race({id:m.id,d:m.d,seed:m.seed})}
+/* someone new may still carry the race they last started: never replay it */
+const meet=a=>{for(const p of a)if(!net.met.has(p.peer)){net.met.add(p.peer);if(p.presence.m?.id)net.seen.add(p.presence.m.id)}};
+function leave(){const r=net.r;net.r=null;drawPals();if(net.m){net.m=null;close()}r?.leave().catch(()=>{});$('joinBox').hidden=false;$('lobby').hidden=true}
+function lobby(){const a=ppl(),h=a[0]?.sameTab;if(a.length>1)keepPals(a);$('people').innerHTML=a.map((p,i)=>`<li><i style="background:${COLS[i%8]}">${E(nm(p)[0].toUpperCase())}</i><span>${E(nm(p))}</span><span>${i?'':'Host'}</span></li>`).join('');
+ $('hostBox').hidden=!h;$('go').disabled=a.length<2;$('go').textContent=a.length<2?'Waiting for a friend to join':'Start race';$('guestMsg').textContent=h||!a.length?'':`${a[0].presence.name.slice(0,16)} picks the drill and starts the race.`}
+function heard(ch){if(!net.r)return;meet(ch.peers.filter(p=>!p.sameTab));for(const p of ch.peers){const m=p.presence.m;if(!m||typeof m.id!=='string'||net.seen.has(m.id))continue;net.seen.add(m.id);if(p.sameTab||!Object.hasOwn(by,m.d)||!Number.isFinite(m.seed))continue;if($('stage').hidden||(net.m&&net.fin))race({id:m.id,d:m.d,seed:m.seed})}
  lobby();if(net.m)net.fin&&net.board?board():liveRow()}
 const inRace=()=>ppl().filter(p=>p.presence.s?.id===net.m?.id);
 function liveRow(){const d=by[net.m.d];$('liveRow').hidden=false;$('liveRow').innerHTML=inRace().map((p,i)=>{const s=p.presence.s;return`<div>${E(nm(p))}<s><u style="width:${s.left?0:Math.min(100,(+s.n||0)/d.n*100)}%;background:${COLS[i%8]}"></u></s></div>`}).join('')}
@@ -293,9 +294,17 @@ function board(){const d=by[net.m.d],a=rank(d,inRace().map((p,i)=>{const s=p.pre
 function begin(d){const m={id:Math.random().toString(36).slice(2,12),d,seed:seedNow()};net.seen.add(m.id);pres({m});race(m)}
 const race=safe(async m=>{const d=by[m.d];net.m=m;net.fin=false;net.board=false;const s=open(d.name);pres({s:{id:m.id,n:0,v:null}});liveRow();
  const r=await play(d,s,{seed:m.seed,count:1,tick:n=>pres({s:{id:m.id,n,v:null}})});save(d.id,r.v);net.fin=true;net.board=true;pres({s:{id:m.id,n:d.n,v:Math.round(r.v*10)/10}});$('liveRow').hidden=true;board()});
-$('mk').onclick=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';enter([...crypto.getRandomValues(new Uint8Array(4))].map(b=>L[b%24]).join(''))};
+$('mk').onclick=()=>{const L='ABCDEFGHJKLMNPQRSTUVWXYZ';enter([...crypto.getRandomValues(new Uint8Array(5))].map(b=>L[b%24]).join(''))};
 $('jn').onclick=()=>enter($('code').value.trim().toUpperCase());$('code').onkeydown=e=>{if(e.key==='Enter')$('jn').click()};
 $('lv').onclick=leave;$('go').onclick=()=>begin($('rd').value);
+/* rooms you've shared with friends, so you can meet there again in one tap */
+function keepPals(a){const n=a.filter(p=>!p.sameTab).map(p=>p.presence.name.trim().slice(0,16)).slice(0,7),o=LS.get('pals',[]).filter(x=>x.c!==net.code);LS.set('pals',[{c:net.code,n},...o].slice(0,4))}
+function drawPals(){const a=LS.get('pals',[]).filter(x=>/^[A-Z]{5}$/.test(x.c)&&x.n?.length);$('pals').hidden=!a.length;$('pals').innerHTML=a.map(x=>`<button data-c="${x.c}">Play with ${E(x.n.length>1?x.n.slice(0,-1).join(', ')+' and '+x.n.at(-1):x.n[0])}<small>Your room together: ${x.c}</small></button>`).join('')}
+$('pals').onclick=e=>{const b=e.target.closest('[data-c]');if(b)enter(b.dataset.c)};drawPals();
+$('inv').onclick=async()=>{const url=`${WEB}#join-${net.code}`,text=`Race me in Reaction Training. Open this link, or enter room code ${net.code} in the app: ${url}`;
+ if(window.RTAndroid)return RTAndroid.share(text);if(navigator.share)try{return await navigator.share({text})}catch(e){if(e.name==='AbortError')return}
+ let t='Link copied';try{await navigator.clipboard.writeText(text)}catch{t='Copy the code instead'}$('inv').textContent=t;setTimeout(()=>$('inv').textContent='Invite a friend',1800)};
+function invited(c){if(net.r)return;$('code').value=c;if($('nick').value.trim())return enter(c);msg(`You’re invited to room ${c}. Add your name, then tap Join room.`);$('nick').focus()}
 $('cp').onclick=async()=>{let t='Copied';try{await navigator.clipboard.writeText(net.code)}catch{t='Code: '+net.code}$('cp').textContent=t;setTimeout(()=>$('cp').textContent='Copy code',1600)};
 
 /* ---- drawing the pages ---- */
@@ -309,7 +318,7 @@ function draw(){const q=today(),o=LS.get('day',{}),done=o.k===dayOf(Date.now())?
  $('tiles').innerHTML=D.map(d=>{const b=bestOf(d.id);return`<button class="sq" data-d="${d.id}">${d.i}<span>${d.name}</span><small>${b==null?'':fmt(d,b)}</small></button>`}).join('');
  const l=bestOf('light');$('s1').textContent=streak();$('s2').textContent=fmt(by.light,l);$('f1').textContent=streak();$('f2').textContent=runs.length;$('f3').textContent=fmt(by.light,l);
  $('bests').innerHTML=D.map(d=>`<div><span>${d.name}</span><b class="${bestOf(d.id)==null?'no':''}">${bestOf(d.id)==null?'Not played':fmt(d,bestOf(d.id))}</b></div>`).join('');chart()}
-function route(){const h=['friends','progress'].includes(location.hash.slice(1))?location.hash.slice(1):'train';for(const v of['train','friends','progress']){$('v-'+v).hidden=v!==h;const a=document.querySelector(`nav a[href="#${v}"]`);v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}scrollTo(0,0);chart()}
+function route(){const inv=/^#join-([a-z]{5})$/i.exec(location.hash);if(inv&&!$('live').hidden){history.replaceState(null,'','#friends');setTimeout(invited,0,inv[1].toUpperCase())}const h=['friends','progress'].includes(location.hash.slice(1))?location.hash.slice(1):'train';for(const v of['train','friends','progress']){$('v-'+v).hidden=v!==h;const a=document.querySelector(`nav a[href="#${v}"]`);v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}scrollTo(0,0);chart()}
 $('rd').innerHTML=$('pd').innerHTML=$('cd').innerHTML=D.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
 $('duels').innerHTML=Object.entries(DU).map(([k,[a,b]])=>`<button data-u="${k}">${a}<small>${b}</small></button>`).join('');
 $('tiles').onclick=e=>{const b=e.target.closest('[data-d]');if(b)solo(b.dataset.d)};$('duels').onclick=e=>{const b=e.target.closest('[data-u]');if(b)duel(b.dataset.u)};
