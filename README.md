@@ -1,3 +1,16 @@
+# Reaction Training
+
+Twelve short reaction drills, a daily session, and games to play with friends. It runs as a web page and as an Android app.
+
+- `web/`: the app itself. Open it with `python3 -m http.server -d web`.
+- `android/`: the Android app that wraps `web/`. GitHub builds it on every pull request and on `main`.
+- `live-server/`: the optional server for live races between phones.
+- `docs/PLAY_STORE.md`: how to put it on Google Play.
+- `tests/play.mjs`: plays every mode in a real browser.
+
+The first version, Reaction Duel, is in `reaction-app 2/`. Its notes follow.
+
+---
 
 # Reaction Duel — Play With Friends
 
