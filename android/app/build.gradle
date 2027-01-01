@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' }
+
+def keystore = System.getenv('UPLOAD_KEYSTORE')
+
+android {
+    namespace 'io.github.aranavchhabra.reactiontraining'
+    compileSdk 36
+    defaultConfig {
+        // Permanent once the app is on Google Play.
+        applicationId 'io.github.aranavchhabra.reactiontraining'
+        minSdk 26
+        targetSdk 36
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0.0'
+    }
+    // The app is the same page as the web version.
+    sourceSets.main.assets.srcDirs += '../../web'
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    if (keystore) {
+        signingConfigs {
+            upload {
+                storeFile file(keystore)
+                storePassword System.getenv('UPLOAD_PASSWORD')
+                keyAlias 'upload'
+                keyPassword System.getenv('UPLOAD_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keystore) signingConfig signingConfigs.upload
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.webkit:webkit:1.14.0'
+}
