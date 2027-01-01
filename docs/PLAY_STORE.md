@@ -4,7 +4,7 @@ Rules checked on 1 January 2027. Allow at least three weeks, because Google make
 
 ## 1. Try the app on your phone
 
-Open the repo's **Actions** tab, open the newest **Android build**, and download `install-on-your-phone`. Unzip it, move the `.apk` to an Android phone and open it. Android asks you to allow installs from that app the first time.
+On an Android phone, open [Newest build](https://github.com/Aranavchhabra/reactiontraining/releases/tag/newest-build) and tap `reaction-training.apk`. Android asks you to allow installs from your browser the first time. If a later build refuses to install, uninstall the old one first. That page appears after the first merge to `main`.
 
 ## 2. Open a developer account
 

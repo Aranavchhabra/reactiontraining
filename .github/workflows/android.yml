@@ -36,3 +36,23 @@ jobs:
         with:
           name: upload-to-google-play
           path: android/app/build/outputs/bundle/release/app-release.aab
+  # Keeps one download page with the newest build from main.
+  publish:
+    needs: build
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          mv out/app-debug.apk reaction-training.apk
+          mv out/app-release.aab google-play.aab
+          gh release view newest-build >/dev/null 2>&1 ||
+            gh release create newest-build --target "$GITHUB_SHA" --title "Newest build" \
+              --notes "reaction-training.apk installs on an Android phone. google-play.aab is for Play Console and must be signed first."
+          gh release upload newest-build reaction-training.apk google-play.aab --clobber
