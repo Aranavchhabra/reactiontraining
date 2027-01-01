@@ -1,9 +1,0 @@
-services:
-  - type: web
-    name: reaction-live
-    runtime: node
-    plan: free
-    rootDir: live-server
-    buildCommand: npm install
-    startCommand: npm start
-    healthCheckPath: /

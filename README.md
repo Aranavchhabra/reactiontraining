@@ -4,9 +4,10 @@ Twelve short reaction drills, a daily session, and games to play with friends. I
 
 - `web/`: the app itself. Open it with `python3 -m http.server -d web`.
 - `android/`: the Android app that wraps `web/`. GitHub builds it on every pull request and on `main`.
-- `live-server/`: the optional server for live races between phones.
+- Online races: `web/online.js` connects phones through Supabase Realtime. Its settings are in `web/config.js`.
+- iPhone and computer players use https://reaction-training-flax.vercel.app/.
 - `docs/PLAY_STORE.md`: how to put it on Google Play.
-- `tests/play.mjs`: plays every mode in a real browser.
+- `tests/play.mjs`: plays every mode in a real browser. `tests/two-devices.mjs` runs a race between two machines over the real server.
 
 The first version, Reaction Duel, is in `reaction-app 2/`. Its notes follow.
 

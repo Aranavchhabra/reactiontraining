@@ -8,6 +8,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -44,6 +45,7 @@ public class MainActivity extends ComponentActivity {
         settings.setDomStorageEnabled(true); // results are kept in local storage
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setAllowFileAccess(false);
+        web.addJavascriptInterface(new Share(), "RTAndroid"); // only the bundled page loads here
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -88,6 +90,14 @@ public class MainActivity extends ComponentActivity {
             }
         });
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private class Share {
+        @JavascriptInterface
+        public void share(String text) {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+        }
     }
 
     @Override
